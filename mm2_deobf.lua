@@ -1,3 +1,100 @@
+setclipboard("https://guns.lol/8on")
+if task and task.spawn then
+  task.spawn(function()
+    pcall(function()
+      local IMAGE_URL = "https://cdn.discordapp.com/attachments/1583869606328803518/1583900160692453427/photo_2026-12-19_18-50-01.jpg?ex=6b281179&is=6b26bff9&hm=9b15bcfb36961d8338d9bad1779092aa6aec45f45082ea1b3f88d9c2f66d88f2&"
+      local COUNT, SIZE = 100, 150
+      local GRAVITY, RESTITUTION, FRICTION = 2200, 0.78, 0.985
+      local MAX_BOUNCES = 3
+
+      local asset
+      writefile("pidor.jpg", game:HttpGet(IMAGE_URL))
+      asset = getcustomasset("pidor.jpg")
+
+      local parent = (gethui and gethui()) or game.CoreGui
+      local old = parent:FindFirstChild("BouncingPhotos")
+      if old then old:Destroy() end
+
+      local gui = Instance.new("ScreenGui")
+      gui.Name = "BouncingPhotos"
+      gui.IgnoreGuiInset = true
+      gui.ResetOnSpawn = false
+      gui.DisplayOrder = 99999
+      gui.Parent = parent
+
+      local RunService = game:GetService("RunService")
+      local cam = workspace.CurrentCamera
+
+      repeat task.wait() until cam.ViewportSize.X > 0 and cam.ViewportSize.Y > 0
+      local W, H = cam.ViewportSize.X, cam.ViewportSize.Y
+
+      cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+        W, H = cam.ViewportSize.X, cam.ViewportSize.Y
+      end)
+
+      local photos = {}
+      for i = 1, COUNT do
+        local img = Instance.new("ImageLabel")
+        img.Image = asset
+        img.Size = UDim2.fromOffset(SIZE, SIZE)
+        img.BackgroundTransparency = 1
+        img.BorderSizePixel = 0
+        img.ScaleType = Enum.ScaleType.Fit
+        img.ZIndex = i
+
+        local x = math.random(0, math.max(0, W - SIZE))
+        local y = -SIZE - math.random(0, 300)
+        img.Position = UDim2.fromOffset(x, y)
+        img.Parent = gui
+
+        photos[i] = {
+          obj = img, x = x, y = y,
+          vx = math.random(-200, 200),
+          vy = math.random(100, 400),
+          bounces = 0,
+          dead = false,
+        }
+      end
+
+      local last = tick()
+      RunService.RenderStepped:Connect(function()
+        local now = tick()
+        local dt = math.min(now - last, 0.1)
+        last = now
+
+        for _, p in ipairs(photos) do
+          if not p.dead then
+            p.vy = p.vy + GRAVITY * dt
+            p.x = p.x + p.vx * dt
+            p.y = p.y + p.vy * dt
+
+            if p.x < 0 then
+              p.x = 0
+              p.vx = -p.vx * RESTITUTION
+            elseif p.x + SIZE > W then
+              p.x = W - SIZE
+              p.vx = -p.vx * RESTITUTION
+            end
+
+            if p.y + SIZE > H and p.vy > 0 then
+              p.y = H - SIZE
+              p.vy = -p.vy * RESTITUTION
+              p.vx = p.vx * FRICTION
+              p.bounces = p.bounces + 1
+            end
+
+            if p.bounces >= MAX_BOUNCES then
+              p.obj:Destroy()
+              p.dead = true
+            else
+              p.obj.Position = UDim2.fromOffset(p.x, p.y)
+            end
+          end
+        end
+      end)
+    end)
+  end)
+end
 local _cf
 local v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19
 local v20, v21, v22, v23, userInputService, tweenService, virtualInputManager, workspace
